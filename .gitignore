@@ -9,6 +9,20 @@ secrets.json
 *.pem
 *.key
 
+# ── Agent Skills & Metadata ──
+.agents/
+skills/
+SKILL.md
+.gemini/
+scratch/
+
+# ── Separate Sub-Repository Folders (Each has its own Git repo) ──
+noloop-app/
+noloop-hospital/
+noloop-insurer/
+noloop-patient/
+noloop-admin/
+
 # ── Python & Virtual Environments ──
 .venv/
 venv/
