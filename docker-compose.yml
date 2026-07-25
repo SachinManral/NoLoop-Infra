@@ -1,0 +1,106 @@
+services:
+  # ── Databases & Caching ──
+  postgres:
+    image: postgres:16-alpine
+    container_name: noloop-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: noloop
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: noloop-redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # ── Python AI Adjudication Engine (Repo: ai-engine) ──
+  ai-engine:
+    build:
+      context: ./noloop-app/ai
+      dockerfile: Dockerfile
+    container_name: noloop-ai-engine
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - TAVILY_API_KEY=${TAVILY_API_KEY}
+      - SERP_API_KEY=${SERP_API_KEY}
+      - OPENFDA_API_KEY=${OPENFDA_API_KEY}
+
+  # ── Python Backend API (Repo: backend-py) ──
+  backend-py:
+    build:
+      context: ./noloop-app/backend-py
+      dockerfile: Dockerfile
+    container_name: noloop-backend-py
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@postgres:5432/noloop
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-key-12345}
+      - AI_ENGINE_URL=http://ai-engine:8000
+    depends_on:
+      - postgres
+      - ai-engine
+
+  # ── Hospital Billing Desk (Repo: noloop-hospital) ──
+  hospital-web:
+    build:
+      context: ./noloop-hospital
+      dockerfile: Dockerfile
+    container_name: noloop-hospital-web
+    restart: always
+    ports:
+      - "3002:3002"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - NEXT_PUBLIC_AI_ENGINE_URL=http://localhost:8000
+
+  # ── Insurer & TPA Portal (Repo: noloop-insurer) ──
+  insurer-web:
+    build:
+      context: ./noloop-insurer
+      dockerfile: Dockerfile
+    container_name: noloop-insurer-web
+    restart: always
+    ports:
+      - "3003:3003"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - NEXT_PUBLIC_AI_ENGINE_URL=http://localhost:8000
+
+  # ── Patient Live Tracker (Repo: noloop-patient) ──
+  patient-web:
+    build:
+      context: ./noloop-patient
+      dockerfile: Dockerfile
+    container_name: noloop-patient-web
+    restart: always
+    ports:
+      - "3004:3004"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+
+  # ── Platform Admin Site (Repo: noloop-admin) ──
+  admin-web:
+    build:
+      context: ./noloop-admin
+      dockerfile: Dockerfile
+    container_name: noloop-admin-web
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+
+volumes:
+  pgdata:
