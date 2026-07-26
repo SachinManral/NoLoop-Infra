@@ -122,7 +122,7 @@ UPI, patient sees a timeline. **First full end-to-end (E2E) test passes.**
 
 | Story | Owner | Tests |
 | ----- | ----- | ----- |
-| TPA role in insurer site (dedicated site only if time allows) | FE B / BE | Role-access tests |
+| TPA role in insurer site (dedicated site only if time allows) ✅ *done — `TPA_ADMIN`/`TPA_REVIEWER` roles live end-to-end (backend guards + insurer-site TPA view)* | FE B / BE | Role-access tests |
 | Event bus + webhooks into hospital/insurer systems | BE | Event fan-out + webhook tests |
 | Redis cache (sessions, policy lookups, status) | BE | Cache hit/miss test |
 | Analytics / TAT & metrics dashboards | FE/BE | Metrics endpoint tests |

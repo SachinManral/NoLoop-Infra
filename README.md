@@ -1,70 +1,145 @@
-# NoLoop Infra — Centralized DevOps, Docker Compose & Platform Documentation
+# NoLoop Infra — Monorepo DevOps, Docker Compose & Platform Docs
 
-**NoLoop Infra** is the centralized DevOps, architecture, and deployment repository for the NoLoop enterprise health-insurance claim adjudication platform.
+**NoLoop** is a multi-tenant platform for cashless health-insurance claim adjudication in India — bringing **Patient, Hospital, Insurer/TPA, and Platform Admin** onto one shared claim record governed by deterministic rules and cooperating AI agents.
 
 ---
 
-## 🌟 Overview & Architecture
-
-NoLoop is a multi-tenant platform built for the Indian healthcare ecosystem, bringing together **Patient, Hospital, Insurer/TPA, and Platform Admin** onto one shared claim record governed by deterministic rules and cooperating AI agents.
+## 🏗️ Monorepo Structure
 
 ```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ CLIENT APPLICATIONS (Next.js 15, TypeScript, Tailwind CSS)                       │
-│  ├── Admin Site      (Port 3001) -> NoLoop-AdminPanel                            │
-│  ├── Hospital Desk   (Port 3002) -> NoLoop-Hospital                              │
-│  ├── Insurer Portal  (Port 3003) -> NoLoop-Insurer                               │
-│  └── Patient Tracker (Port 3004) -> NoLoop-Patient                               │
-└────────────────────────────────────────┬─────────────────────────────────────────┘
-                                         │ HTTPS / REST API / WSS
-┌────────────────────────────────────────▼─────────────────────────────────────────┐
-│ CORE BACKEND API GATEWAY (FastAPI - Port 4000) -> NoLoop-Backend                 │
-│  ├── Multi-Tenant Isolation (JWT + Tenant Claims)                                │
-│  ├── Rules Engine (Deterministic coverage / limit checks in 64-bit Paise)        │
-│  ├── Workflow Orchestrator (State machine guards)                                │
-│  └── Notification & Webhook Engine (WhatsApp status fanout)                      │
-└───────────────────┬──────────────────────────────────────────┬───────────────────┘
-                    │                                          │
-┌───────────────────▼──────────────────────┐ ┌─────────────────▼───────────────────┐
-│ AI ENGINE (FastAPI - Port 8000)          │ │ DATA LAYER (PostgreSQL & Redis)     │
-│  ├── Query-Proofing & Document OCR       │ │  ├── Shared Claim Database (Postgres)│
-│  ├── Fraud Severity Risk Engine          │ │  ├── Audit Log Store (Postgres)     │
-│  └── RAG Engine (OpenFDA, Tavily, Groq)  │ │  └── Redis Session/Status Cache     │
-└──────────────────────────────────────────┘ └─────────────────────────────────────┘
+Noloop-AI/                          ← Root (this repo)
+│
+├── noloop-app/           :3000     Landing hub & sign-up (Built)
+├── noloop-admin/         :3001     Platform ops — god-mode (Built scaffold)
+├── noloop-hospital/      :3002     Hospital billing desk (Scaffold → MVP)
+├── noloop-insurer/       :3003     Insurer + TPA review portal (Scaffold → MVP)
+├── noloop-patient/       :3004     Patient claim tracker web view (Scaffold)
+├── noloop-whatsapp/      :5000     WhatsApp bot — status + policy Q&A (Scaffold)
+│
+├── noloop-ui/                      @noloop/ui shared component library
+│
+├── backend-py/           :4000     FastAPI core backend
+├── ai-engine/            :8000     FastAPI AI adjudication & RAG engine
+│
+├── noloop-docs/                    Architecture, PRD, TRD, roadmap
+├── hellobot_ss.webflow.io/         HelloBot design-system reference (static export, not deployed)
+├── docker-compose.yml              One-command local stack
+└── .env.example                    All env vars with defaults
+```
+
+> **Shared component library** — every site consumes `@noloop/ui` via
+> `"file:../noloop-ui"` + Next `transpilePackages`. One `Logo`, `PortalShell`,
+> badge set, and API client for all portals; no npm publish step needed.
+
+---
+
+## 🌐 Products
+
+| Product | Dir | Port | Who | Status |
+|---------|-----|------|-----|--------|
+| Landing site | `noloop-app/` | 3000 | Public | ✅ Built |
+| Admin site | `noloop-admin/` | 3001 | Platform ops | ✅ Scaffold |
+| Hospital site | `noloop-hospital/` | 3002 | Billing desk | 🔨 Scaffold → MVP |
+| Insurer site | `noloop-insurer/` | 3003 | Reviewing doctors + TPA | 🔨 Scaffold → MVP |
+| Patient dashboard | `noloop-patient/` | 3004 | Policyholders | 📋 Scaffold |
+| WhatsApp bot | `noloop-whatsapp/` | 5000 | Policyholders | 🔨 Scaffold |
+| Shared UI library | `noloop-ui/` | — | All sites | ✅ Built |
+| Backend API | `backend-py/` | 4000 | Internal | ✅ Present |
+| AI Engine | `ai-engine/` | 8000 | Internal | ✅ Present |
+
+> **TPA is a role inside the insurer site** for now, not a separate product.
+> It graduates to its own site only if workflow genuinely demands separation.
+
+---
+
+## 🏛️ Architecture
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ CLIENT APPLICATIONS  (Next.js 15 · TypeScript · Tailwind CSS v4)             │
+│  ├── Landing      :3000  noloop-app/                                         │
+│  ├── Admin        :3001  noloop-admin/      ← PLATFORM_ADMIN role            │
+│  ├── Hospital     :3002  noloop-hospital/   ← HOSPITAL_ADMIN / STAFF         │
+│  ├── Insurer/TPA  :3003  noloop-insurer/    ← INSURER_* / TPA_* roles        │
+│  └── Patient      :3004  noloop-patient/    ← public claim tracker           │
+│      └── all sites share @noloop/ui (noloop-ui/) components + API client     │
+└──────────────────────────────────────┬───────────────────────────────────────┘
+                                       │ HTTPS / REST / WebSocket
+┌──────────────────────────────────────▼───────────────────────────────────────┐
+│ CORE BACKEND  (FastAPI :4000 — backend-py/)                                  │
+│  ├── Multi-Tenant JWT isolation                                              │
+│  ├── Rules Engine  (deterministic coverage checks · 64-bit Paise)           │
+│  ├── Workflow Orchestrator  (state machine guards)                           │
+│  └── Notification & Webhook Engine  (WhatsApp status fanout)                │
+└──────────────┬─────────────────────┬─────────────────────┬───────────────────┘
+               │                     │                     │
+┌──────────────▼──────────────┐ ┌───▼──────────────────┐ ┌▼──────────────────────┐
+│ AI ENGINE (:8000 ai-engine/)│ │ DATA LAYER           │ │ WHATSAPP BOT (:5000)  │
+│  ├── OCR & Query-proofing   │ │  ├── PostgreSQL      │ │ noloop-whatsapp/      │
+│  ├── Fraud Severity Engine  │ │  ├── Audit Log       │ │  ├── Meta webhook in  │
+│  └── RAG (OpenFDA, Tavily)  │ │  └── Redis           │ │  └── status + Q&A out │
+└─────────────────────────────┘ └──────────────────────┘ └───────────────────────┘
 ```
 
 ---
 
-## 📦 Multi-Repository System Architecture
-
-1. [NoLoop-Hospital](https://github.com/SachinManral/NoLoop-Hospital) — Hospital Billing Desk (Port `3002`)
-2. [NoLoop-Insurer](https://github.com/SachinManral/NoLoop-Insurer) — Insurer & TPA Portal (Port `3003`)
-3. [NoLoop-Patient](https://github.com/SachinManral/NoLoop-Patient) — Patient Live Tracker (Port `3004`)
-4. [NoLoop-AdminPanel](https://github.com/SachinManral/NoLoop-AdminPanel) — Platform Super Admin Site (Port `3001`)
-5. [NoLoop-Backend](https://github.com/SachinManral/NoLoop-Backend) — Python FastAPI Core Gateway (Port `4000`)
-6. [NoLoop-AIEngine](https://github.com/SachinManral/NoLoop-AIEngine) — Python AI Intelligence & RAG Engine (Port `8000`)
-7. [NoLoop-App](https://github.com/SachinManral/NoLoop-App) — Central Landing Hub & Application Launcher (Port `3000`)
-8. [NoLoop-Infra](https://github.com/SachinManral/NoLoop-Infra) — **Centralized DevOps & Docker Hub**
-
----
-
-## 🚀 One-Command Deployment (Docker Compose)
+## 🚀 One-Command Local Stack
 
 ```bash
-# Clone the infrastructure repository
-git clone https://github.com/SachinManral/NoLoop-Infra.git
-cd NoLoop-Infra
+# 1. Copy & fill in secrets
+cp .env.example .env
 
-# Build and start all services, databases, and caching layers
-docker-compose up --build
+# 2. Boot everything
+docker compose up --build
+
+# OR for local dev (each site in a separate terminal)
+cd noloop-app      && npm run dev   # :3000
+cd noloop-admin    && npm run dev   # :3001
+cd noloop-hospital && npm run dev   # :3002
+cd noloop-insurer  && npm run dev   # :3003
+cd noloop-patient  && npm run dev   # :3004
+cd backend-py      && uvicorn main:app --reload --port 4000
+cd ai-engine       && uvicorn main:app --reload --port 8000
+cd noloop-whatsapp && uvicorn app.main:app --reload --port 5000
 ```
+
+> `noloop-ui/` needs no dev server — sites consume its raw TSX directly via
+> `transpilePackages`. Edits to shared components hot-reload in every site.
+
+---
+
+## 🔑 Auth Flow
+
+All portals use the **same shared JWT** issued by `backend-py`:
+
+1. User lands on `noloop-app` (port 3000) → logs in → receives JWT with `role` claim
+2. JWT stored in `localStorage` → user is redirected to their subdomain
+3. Each subdomain's `PortalShell` reads the JWT and verifies the role on every page load
+4. Wrong role → redirect to own `/login` (not back to the landing hub)
+
+**Role → Portal mapping:**
+
+| Role | Allowed Portal |
+|------|---------------|
+| `PLATFORM_ADMIN` / `SYSTEM_ADMIN` | Admin `:3001` |
+| `HOSPITAL_ADMIN` / `HOSPITAL_STAFF` | Hospital `:3002` |
+| `INSURER_ADMIN` / `INSURER_ADJUDICATOR` | Insurer `:3003` |
+| `TPA_ADMIN` / `TPA_REVIEWER` | Insurer `:3003` (TPA role view) |
+| `PATIENT` | Patient tracker `:3004` |
 
 ---
 
 ## 📚 Platform Documentation (`noloop-docs/`)
 
-- [`PRD.md`](noloop-docs/PRD.md) — Product Requirement Document & Market Problem Statement.
-- [`TRD.md`](noloop-docs/TRD.md) — Technical Requirement Document & Architecture Spec.
-- [`ARCHITECTURE.md`](noloop-docs/ARCHITECTURE.md) — Layered Architecture & Component Specifications.
-- [`BACKEND_SCHEMA.md`](noloop-docs/BACKEND_SCHEMA.md) — Database Entity Relationship Diagram & 64-bit Paise Spec.
-- [`ROADMAP.md`](noloop-docs/ROADMAP.md) — 8-Week Agile Implementation Plan (Sprints 1–4).
+| File | Contents |
+|------|----------|
+| [`PRD.md`](noloop-docs/PRD.md) | Product Requirement Document & Market Problem |
+| [`TRD.md`](noloop-docs/TRD.md) | Technical Requirement Document & Architecture |
+| [`ARCHITECTURE.md`](noloop-docs/ARCHITECTURE.md) | Layered Architecture & Component Spec |
+| [`BACKEND_SCHEMA.md`](noloop-docs/BACKEND_SCHEMA.md) | DB ERD & 64-bit Paise Spec |
+| [`APP_FLOW.md`](noloop-docs/APP_FLOW.md) | End-to-end user flows |
+| [`ROADMAP.md`](noloop-docs/ROADMAP.md) | 8-Week Agile Sprints |
+| [`UI_UX.md`](noloop-docs/UI_UX.md) | Hellobot Design System Reference |
+
+> `hellobot_ss.webflow.io/` at the repo root is the raw HelloBot Webflow export kept as a
+> **design reference only** — it is not deployed and not part of the product lineup.

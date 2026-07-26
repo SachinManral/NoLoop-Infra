@@ -65,6 +65,13 @@ Sites are **white-labelled** per client via subdomain *(planned)* — e.g.
 `apollo.noloop.in` looks native to the hospital. TPA starts as a *role inside the insurer
 site* and only becomes its own site if the workflow demands separation.
 
+> **Implemented:** the shared UI library is `noloop-ui/` (`@noloop/ui`), consumed by all
+> five sites via `file:../noloop-ui` + Next `transpilePackages`. TPA exists today as the
+> `TPA_ADMIN` / `TPA_REVIEWER` roles — same insurer tenant scoping, TPA-badged view in the
+> insurer site. The WhatsApp bot is scaffolded as `noloop-whatsapp/` (port 5000): inbound
+> conversation (status lookup + policy Q&A) lives there; outbound status fanout stays in
+> `backend-py`'s notification service.
+
 ---
 
 ## 3. Core Services Layer
