@@ -23,7 +23,7 @@ services:
   # ── Python AI Adjudication Engine (Repo: ai-engine) ──
   ai-engine:
     build:
-      context: ./noloop-app/ai
+      context: ./ai-engine
       dockerfile: Dockerfile
     container_name: noloop-ai-engine
     restart: always
@@ -38,7 +38,7 @@ services:
   # ── Python Backend API (Repo: backend-py) ──
   backend-py:
     build:
-      context: ./noloop-app/backend-py
+      context: ./backend-py
       dockerfile: Dockerfile
     container_name: noloop-backend-py
     restart: always
@@ -46,17 +46,42 @@ services:
       - "4000:4000"
     environment:
       - DATABASE_URL=postgresql://postgres:postgrespassword@postgres:5432/noloop
+      - REDIS_URL=redis://redis:6379
       - JWT_SECRET=${JWT_SECRET:-dev-secret-key-12345}
       - AI_ENGINE_URL=http://ai-engine:8000
+      - FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
     depends_on:
       - postgres
+      - redis
       - ai-engine
+
+  # ── Landing Hub & App Launcher (Repo: noloop-app) ──
+  landing-web:
+    build:
+      context: .
+      dockerfile: ./noloop-app/Dockerfile
+    container_name: noloop-landing-web
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - NEXT_PUBLIC_FIREBASE_API_KEY=${NEXT_PUBLIC_FIREBASE_API_KEY}
+      - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+      - NEXT_PUBLIC_FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+      - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+      - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+      - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
+      - NEXT_PUBLIC_HOSPITAL_URL=${NEXT_PUBLIC_HOSPITAL_URL:-http://localhost:3002}
+      - NEXT_PUBLIC_INSURER_URL=${NEXT_PUBLIC_INSURER_URL:-http://localhost:3003}
+      - NEXT_PUBLIC_PATIENT_URL=${NEXT_PUBLIC_PATIENT_URL:-http://localhost:3004}
+      - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL:-http://localhost:3001}
 
   # ── Hospital Billing Desk (Repo: noloop-hospital) ──
   hospital-web:
     build:
-      context: ./noloop-hospital
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./noloop-hospital/Dockerfile
     container_name: noloop-hospital-web
     restart: always
     ports:
@@ -64,12 +89,19 @@ services:
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:4000
       - NEXT_PUBLIC_AI_ENGINE_URL=http://localhost:8000
+      - NEXT_PUBLIC_FIREBASE_API_KEY=${NEXT_PUBLIC_FIREBASE_API_KEY}
+      - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+      - NEXT_PUBLIC_FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+      - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+      - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+      - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
+      - NEXT_PUBLIC_LANDING_URL=${NEXT_PUBLIC_LANDING_URL:-http://localhost:3000}
 
   # ── Insurer & TPA Portal (Repo: noloop-insurer) ──
   insurer-web:
     build:
-      context: ./noloop-insurer
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./noloop-insurer/Dockerfile
     container_name: noloop-insurer-web
     restart: always
     ports:
@@ -77,30 +109,65 @@ services:
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:4000
       - NEXT_PUBLIC_AI_ENGINE_URL=http://localhost:8000
+      - NEXT_PUBLIC_FIREBASE_API_KEY=${NEXT_PUBLIC_FIREBASE_API_KEY}
+      - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+      - NEXT_PUBLIC_FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+      - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+      - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+      - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
+      - NEXT_PUBLIC_LANDING_URL=${NEXT_PUBLIC_LANDING_URL:-http://localhost:3000}
 
-  # ── Patient Live Tracker (Repo: noloop-patient) ──
+  # ── Patient Live Tracker / Dashboard (Repo: noloop-patient) ──
   patient-web:
     build:
-      context: ./noloop-patient
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./noloop-patient/Dockerfile
     container_name: noloop-patient-web
     restart: always
     ports:
       - "3004:3004"
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - NEXT_PUBLIC_LANDING_URL=${NEXT_PUBLIC_LANDING_URL:-http://localhost:3000}
 
   # ── Platform Admin Site (Repo: noloop-admin) ──
   admin-web:
     build:
-      context: ./noloop-admin
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./noloop-admin/Dockerfile
     container_name: noloop-admin-web
     restart: always
     ports:
       - "3001:3001"
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - NEXT_PUBLIC_FIREBASE_API_KEY=${NEXT_PUBLIC_FIREBASE_API_KEY}
+      - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+      - NEXT_PUBLIC_FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+      - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+      - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+      - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
+
+  # ── WhatsApp Bot / Webhook Service (Repo: noloop-whatsapp) ──
+  whatsapp-bot:
+    build:
+      context: ./noloop-whatsapp
+      dockerfile: Dockerfile
+    container_name: noloop-whatsapp-bot
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - BACKEND_URL=http://backend-py:4000
+      - AI_ENGINE_URL=http://ai-engine:8000
+      - REDIS_URL=redis://redis:6379
+      - WHATSAPP_TOKEN=${WHATSAPP_TOKEN}
+      - WHATSAPP_PHONE_ID=${WHATSAPP_PHONE_ID}
+      - WHATSAPP_VERIFY_TOKEN=${WHATSAPP_VERIFY_TOKEN}
+      - WHATSAPP_APP_SECRET=${WHATSAPP_APP_SECRET}
+    depends_on:
+      - backend-py
+      - redis
 
 volumes:
   pgdata:

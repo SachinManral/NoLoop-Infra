@@ -17,11 +17,15 @@ SKILL.md
 scratch/
 
 # ── Separate Sub-Repository Folders (Each has its own Git repo) ──
+ai-engine/
+backend-py/
 noloop-app/
 noloop-hospital/
 noloop-insurer/
 noloop-patient/
 noloop-admin/
+noloop-ui/
+noloop-whatsapp/
 
 # ── Python & Virtual Environments ──
 .venv/
@@ -73,3 +77,9 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# ── Design Templates & Webflow Files (DO NOT PUSH) ──
+hellobot_ss.webflow.io/
+*webfile*
+*webflow*
+

@@ -25,5 +25,5 @@ jobs:
 
       - name: Run Pytest Suite
         run: |
-          cd noloop-app/backend-py
+          cd backend-py
           python -m pytest tests/ -v
