@@ -4,7 +4,7 @@
 **Target Delivery Window:** 8 Weeks (4 Sprints x 2 Weeks)  
 **Document Version:** 1.0.0  
 **Status:** Agile Plan Approved  
-**Roadmap Reference:** [ROADMAP.md](file:///D:/Study%20Material/VS%20Studio/Project/noloop/noloop-docs/ROADMAP.md)
+**Roadmap Reference:** [ROADMAP.md](ROADMAP.md)
 
 ---
 
