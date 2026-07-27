@@ -10,7 +10,7 @@
 Noloop-AI/                          ← Root (this repo)
 │
 ├── noloop-app/           :3000     Landing hub & sign-up (Built)
-├── noloop-admin/         :3001     Platform ops — god-mode (Built scaffold)
+├── noloop-admin/         :3001     Platform ops & administration (Built scaffold)
 ├── noloop-hospital/      :3002     Hospital billing desk (Scaffold → MVP)
 ├── noloop-insurer/       :3003     Insurer + TPA review portal (Scaffold → MVP)
 ├── noloop-patient/       :3004     Patient claim tracker web view (Scaffold)
@@ -38,12 +38,12 @@ Noloop-AI/                          ← Root (this repo)
 | Product | Dir | Port | Who | Status |
 |---------|-----|------|-----|--------|
 | Landing site | `noloop-app/` | 3000 | Public | ✅ Built |
-| Admin site | `noloop-admin/` | 3001 | Platform ops | ✅ Scaffold |
-| Hospital site | `noloop-hospital/` | 3002 | Billing desk | 🔨 Scaffold → MVP |
+| Admin site | `noloop-admin/` | 3001 | Platform ops | ✅ Built (Platform management & shell navigation) |
+| Hospital site | `noloop-hospital/` | 3002 | Billing desk | ✅ Built (Bed management, Claims, Staff onboarding, Header & Footer) |
 | Insurer site | `noloop-insurer/` | 3003 | Reviewing doctors + TPA | 🔨 Scaffold → MVP |
 | Patient dashboard | `noloop-patient/` | 3004 | Policyholders | 📋 Scaffold |
 | WhatsApp bot | `noloop-whatsapp/` | 5000 | Policyholders | 🔨 Scaffold |
-| Shared UI library | `noloop-ui/` | — | All sites | ✅ Built |
+| Shared UI library | `noloop-ui/` | — | All sites | ✅ Built (`PortalShell` header, modals, shared UI primitives) |
 | Backend API | `backend-py/` | 4000 | Internal | ✅ Present |
 | AI Engine | `ai-engine/` | 8000 | Internal | ✅ Present |
 
@@ -139,7 +139,22 @@ All portals use the **same shared JWT** issued by `backend-py`:
 | [`BACKEND_SCHEMA.md`](noloop-docs/BACKEND_SCHEMA.md) | DB ERD & 64-bit Paise Spec |
 | [`APP_FLOW.md`](noloop-docs/APP_FLOW.md) | End-to-end user flows |
 | [`ROADMAP.md`](noloop-docs/ROADMAP.md) | 8-Week Agile Sprints |
-| [`UI_UX.md`](noloop-docs/UI_UX.md) | Hellobot Design System Reference |
+| [`UI_UX.md`](noloop-docs/UI_UX.md) | Design System Reference |
 
-> `hellobot_ss.webflow.io/` at the repo root is the raw HelloBot Webflow export kept as a
+> `hellobot_ss.webflow.io/` at the repo root is the raw Webflow export kept as a
 > **design reference only** — it is not deployed and not part of the product lineup.
+
+---
+
+## 🛠️ Recent Workspace Updates & Improvements
+
+- **Hospital Portal (`noloop-hospital`)**:
+  - **Modal Staff Onboarding**: Interactive staff provisioning modal dialog with validation for Name, Email, and Access Level.
+  - **User Directory & Initials Avatars**: Added circular initials avatars (`CH`, `VS`), role tags, and live local state updating when adding staff.
+  - **Search Bar Layout**: Compact responsive search controls (`w-72` and `w-80`) across Team and Claims tables.
+  - **Full-Width Portal Footer**: Clean, full-width footer integrated into `PortalShell` without unnecessary status indicators.
+- **Shared Component Library (`@noloop/ui`)**:
+  - **Unified Header Navigation**: Updated `PortalShell` header height to `h-16` with glassmorphism backdrop, matching the layout of `noloop-admin` with user profile trigger buttons and popover menus (`Hospital Profile`, `Settings`, `Security & Privacy`, `Sign Out`).
+  - **Custom Footer Integration**: Added optional `footer?: React.ReactNode` prop to `PortalShell` for rendering portal-specific full-width footers outside the main container.
+- **Monorepo Build Configuration**:
+  - Configured `outputFileTracingRoot` in `noloop-hospital/next.config.mjs` to ensure clean Next.js 15 bundle tracing across the monorepo root.
