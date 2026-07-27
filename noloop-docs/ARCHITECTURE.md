@@ -56,7 +56,7 @@ shared component library. The patient is reached through a WhatsApp bot, not a p
 | ------ | ----- | --------- |
 | **Hospital site** | Billing desk | Submit claims/pre-auth, track status, manage beds/admissions |
 | **Insurer site** | Reviewing doctors, **TPA role** | Review queue, override, live TAT/metrics dashboards |
-| **Admin site** | Platform ops | Org & user CRUD, credentials, audit logs (god-mode) |
+| **Admin site** | Platform ops | Org & user CRUD, credentials, audit logs |
 | **Patient — WhatsApp bot** | Policyholders | Status updates + policy Q&A; no app install |
 | **Patient dashboard** *(later)* | Policyholders | Minimal web view of the claim timeline |
 | **TPA site** *(optional, later)* | TPA teams | Own workspace only if the workflow needs it |
