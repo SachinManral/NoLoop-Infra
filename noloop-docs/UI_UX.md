@@ -44,26 +44,27 @@ Fraud flags:         Low (Emerald 500), Medium (Amber 500), High (Rose 600)
 
 ## 2. Component Hierarchy & Shared UI Library
 
-All stakeholder portals inherit layout and atomic UI primitives from the shared component library (`components/` & `noloop-admin/src/components/`):
+All stakeholder portals inherit layout and atomic UI primitives from the shared component library (`noloop-ui/src/` exported as `@noloop/ui`):
 
 ```
-Shared UI Library
+Shared UI Library (@noloop/ui)
 ├── Layout Primitives
-│   ├── PortalShell (`components/PortalShell.tsx` & `Shell.tsx`)
-│   ├── NavigationBar (Top nav with user avatar, tenant name, role badge)
-│   └── PageHeader (Title, subtitle, primary CTA actions)
+│   ├── PortalShell (`noloop-ui/src/components/PortalShell.tsx`)
+│   │   ├── Navigation Bar (h-16 header with logo, badge, user initials avatar, and popover menu)
+│   │   └── Footer Integration (Supports custom full-width portal footers via footer prop)
+│   └── SectionTitle (`noloop-ui/src/components/SectionTitle.tsx`)
 ├── Data Display & Badges
-│   ├── TypeBadge (`components/ui/TypeBadge.tsx` - Tenant & Role badges)
+│   ├── StatCard & MetricCardSkeleton (KPI metrics display)
 │   ├── StatusBadge (ClaimStatus & BedStatus color pill badges)
-│   └── CredentialsCard (`components/ui/CredentialsCard.tsx` - Admin login card)
+│   └── EmptyState (Structured empty state container)
 ├── Form Inputs & Modals
-│   ├── SubmitClaimForm (`components/SubmitClaimForm.tsx` - Pre-auth & claim submission)
-│   ├── ErrorBanner (`components/ui/ErrorBanner.tsx`)
-│   └── DialogModal (Accessible backdrop overlay for claim review & org creation)
+│   ├── Modal (`noloop-ui/src/components/Modal.tsx` - Dialog overlay)
+│   └── Compact Search Inputs (Fixed-width responsive search bars: w-72 & w-80)
 └── Complex Domain Components
-    ├── ClaimDetail (`components/ClaimDetail.tsx` - Adjudicator deep-dive view)
-    ├── HospitalPortal (`components/HospitalPortal.tsx` - Bed grid & admission desk)
-    └── InsurerPortal (`components/InsurerPortal.tsx` - Triage queue & TAT metrics)
+    ├── HospitalPortal (`noloop-hospital/components/HospitalPortal.tsx`)
+    ├── SubmitClaimForm (`noloop-hospital/components/SubmitClaimForm.tsx`)
+    ├── ClaimDetail (`noloop-hospital/components/ClaimDetail.tsx`)
+    └── TeamTab (`noloop-hospital/components/HospitalPortal.tsx` - Staff onboarding & user directory)
 ```
 
 ---
@@ -71,27 +72,23 @@ Shared UI Library
 ## 3. Screen Layout Breakdowns
 
 ### 3.1 Admin Portal (`noloop-admin`) Layout
-* **Header / Sidebar:** Clean dark navy navbar (`bg-slate-900`) with quick navigation links: **Dashboard**, **Organizations**, **Users**, **Audit Logs**.
-* **Dashboard Summary Grid:** 6 metric cards (`Organizations`, `Hospitals`, `Insurers`, `Users`, `Claims`, `Log Events`).
-* **Org Creation Drawer:** Slide-out modal with type selector pills (`HOSPITAL` vs `INSURER`), tenant name input, and admin setup fields.
-* **Credentials Card Alert:** Highlighted green success card containing auto-generated email, initial password, and 1-click copy action.
+* **Header / Navigation:** Clean navbar (`h-16`) with brand logo, system status badge, and user profile avatar dropdown containing **My Profile**, **Settings**, **Security & Privacy**, and **Sign Out**.
+* **Dashboard Summary Grid:** Metric cards displaying active platform counts (Organizations, Hospitals, Insurers, System Users, Claims, Audit Logs).
+* **Sidebar Navigation:** Collapsible navigation panel supporting full and icon-only views.
 
-### 3.2 Hospital Portal (`noloop-app/app/hospital`) Layout
-* **Top Stats Strip:** Active Admissions Count, Pending Pre-Auths, Approved Today (₹ INR), Average TAT.
-* **Bed Ward Grid:** Visual grid of hospital wards (ICU, General Ward, Deluxe) displaying individual bed pills:
-  * Green pill: `Bed #101 - AVAILABLE`
-  * Amber pill: `Bed #102 - OCCUPIED (Rahul Sharma - Dengue)`
-* **Claim Submission Modal:** Step-by-step form:
-  1. Patient & Admission selection
-  2. Billed items breakdown (Room, Surgery, Pharmacy)
-  3. AI Pre-Submission Query Check (Real-time warning list)
-  4. Submit action trigger
+### 3.2 Hospital Portal (`noloop-hospital`) Layout
+* **Header Bar:** Standardized `PortalShell` navbar (`h-16`) with hospital desk badge and user profile menu.
+* **Top Overview Cards:** Active admissions count, pre-authorization metrics, approval percentage, bed occupancy rate.
+* **Bed Capacity Management:** Interactive ward grid (General, Semi-Private, Private, ICU) displaying individual bed statuses.
+* **Claim Submission & Detail:** Form interface for pre-authorization and claims, plus detailed review modal (`ClaimDetail`).
+* **Team Directory & Staff Onboarding:** Toolbar with compact search filter (`w-72`), staff list with circular initials avatars, role access tags, and an interactive **+ Onboard Staff Member** modal dialog.
+* **Full-Width Footer:** Integrated footer spanning 100% viewport width with provider links and copyright metadata.
 
-### 3.3 Insurer & TPA Portal (`noloop-app/app/insurer`) Layout
-* **Queue Filter Bar:** Triage claims by status (`UNDER_REVIEW`, `QUERIED`, `APPROVED`), risk level (`HIGH FRAUD RISK`), or search by Patient/Claim ID.
+### 3.3 Insurer & TPA Portal (`noloop-insurer`) Layout
+* **Queue Filter Bar:** Triage claims by status (`UNDER_REVIEW`, `QUERIED`, `APPROVED`), risk level, or search input.
 * **Adjudicator Review View (`ClaimDetail`):**
-  * **Left Column (60%):** Medical Diagnosis Summary, AI RAG Case Rationale, Itemized Billing Audit Table.
-  * **Right Column (40%):** Policy Rules Evaluation Card (Sum Insured, Copay %, Room Rent Cap), Fraud Signals Warning Card, Decision Actions Panel (Approve / Query / Reject / Override).
+  * **Left Column:** Medical Diagnosis Summary, AI Case Summary, Itemized Billing Table.
+  * **Right Column:** Policy Rules Evaluation Card, Fraud Signals Card, and Decision Actions (Approve / Query / Reject).
 
 ---
 
