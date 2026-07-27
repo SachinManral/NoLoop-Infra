@@ -62,13 +62,13 @@ one component library and talk to the same backend and shared claim record.
 
 | Product | Who | What it does | Status |
 | ------- | --- | ------------ | ------ |
-| **Admin site** | Platform ops | Manage orgs & users, credentials, audit logs (god-mode) | Built (scaffold) |
-| **Hospital site** | Billing desk | Submit claims/pre-auth, track status, manage beds/patients | Scaffold → MVP |
-| **Insurer site** | Reviewing doctors + **TPA role** | Review queue, approve/override, TAT dashboards | Scaffold → MVP |
+| **Admin site** | Platform ops | Manage orgs & users, credentials, audit logs | ✅ Built scaffold (Platform management & shell header) |
+| **Hospital site** | Billing desk | Submit claims/pre-auth, track status, manage beds, modal staff onboarding | ✅ Built (Bed Desk, Claims, Modal Staff Onboarding, Admin-style Header) |
+| **Insurer site** | Reviewing doctors + **TPA role** | Review queue, approve/override, TAT dashboards | 🔨 Scaffold → MVP |
 | **Patient — WhatsApp bot** | Policyholders | Real-time status updates + policy Q&A, no app to install | Planned |
 | **Patient dashboard** | Policyholders | Minimal web view of the claim timeline | Later |
 | **TPA site** | TPA teams | Dedicated TPA workspace *(only if the workflow needs it)* | Later / optional |
-| **Landing site** | Public | Marketing + sign-up | Built |
+| **Landing site** | Public | Marketing + sign-up | ✅ Built |
 
 > **Why not a separate TPA site from day one?** For a small team shipping fast, TPA is a
 > *role inside the insurer site* to start with. It graduates to its own site only if the
