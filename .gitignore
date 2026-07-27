@@ -78,8 +78,3 @@ Thumbs.db
 *.swp
 *.swo
 
-# ── Design Templates & Webflow Files (DO NOT PUSH) ──
-hellobot_ss.webflow.io/
-*webfile*
-*webflow*
-
