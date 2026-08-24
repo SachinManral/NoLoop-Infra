@@ -1,10 +1,10 @@
 # ==============================================================================
-# NoLoop Platform CI — Root Infrastructure & Multi-Service Verification Workflow
+# NoLoop Platform CI — Multi-Service Integration & Verification
 # ==============================================================================
-# This workflow orchestrates verification across the platform:
-# 1. Validates infrastructure definitions (Docker Compose).
-# 2. Dynamically discovers and tests backend and microservice suites if present.
-# 3. Ensures monorepo/submodule checkouts fail gracefully with informative logs.
+# Orchestrates end-to-end continuous integration across the NoLoop ecosystem:
+# 1. Clones and validates the NoLoop-Backend API test suite & rules engine.
+# 2. Clones and verifies the NoLoop-AIEngine clinical pipeline and schema models.
+# 3. Validates the Docker Compose infrastructure orchestration definitions.
 # ==============================================================================
 
 name: NoLoop Platform CI
@@ -16,49 +16,79 @@ on:
     branches: [ main, master ]
 
 jobs:
-  validate-infra-and-backend:
-    name: Platform CI & Health Checks
+  backend-and-rules-engine:
+    name: Backend Pytest Suite & Rules Engine
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Check out repository source
-      - name: Checkout Code
+      - name: Checkout NoLoop-Infra
         uses: actions/checkout@v4
 
-      # Step 2: Set up Python 3.11 runtime environment
+      - name: Checkout NoLoop-Backend
+        uses: actions/checkout@v4
+        with:
+          repository: SachinManral/NoLoop-Backend
+          path: backend-py
+
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: backend-py/requirements.txt
 
-      # Step 3: Install core CI test runners & verification libraries
-      - name: Install CI Dependencies
+      - name: Install Backend Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest httpx fastapi pydantic sqlalchemy pydantic-settings pytest-asyncio pyyaml
+          pip install -r backend-py/requirements.txt
+          pip install pytest pytest-asyncio httpx
 
-      # Step 4: Run Backend Pytest Suite with graceful path discovery
-      - name: Run Backend Pytest Suite (If Present)
+      - name: Run Backend Pytest Suite
         run: |
-          if [ -d "backend-py" ]; then
-            echo "::notice::Found backend-py directory. Executing backend test suite..."
-            cd backend-py
-            if [ -f "requirements.txt" ]; then
-              pip install -r requirements.txt || true
-            fi
-            python -m pytest tests/ -v
-          elif [ -d "tests" ]; then
-            echo "::notice::Found root tests directory. Executing test suite..."
-            python -m pytest tests/ -v
-          else
-            echo "::notice::No local backend-py directory found in this checkout (standalone sub-repo architecture)."
-          fi
+          cd backend-py
+          python -m pytest tests/ -v
 
-      # Step 5: Validate Docker Compose infrastructure syntax
+  ai-engine-verification:
+    name: AI Adjudication Engine Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout NoLoop-Infra
+        uses: actions/checkout@v4
+
+      - name: Checkout NoLoop-AIEngine
+        uses: actions/checkout@v4
+        with:
+          repository: SachinManral/NoLoop-AIEngine
+          path: ai-engine
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: ai-engine/requirements.txt
+
+      - name: Install AI Engine Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ai-engine/requirements.txt
+          pip install pytest httpx
+
+      - name: Verify AI Pipeline & Schema Imports
+        run: |
+          cd ai-engine
+          python -c "from app.main import app; from app.schemas import ClaimPacket, Decision; print('NoLoop AI Engine loaded successfully.')"
+
+  infra-orchestration:
+    name: Infrastructure & Docker Compose Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout NoLoop-Infra
+        uses: actions/checkout@v4
+
       - name: Validate Docker Compose Configuration
         run: |
-          if [ -f "docker-compose.yml" ]; then
-            echo "Validating docker-compose.yml syntax..."
-            docker compose -f docker-compose.yml config --quiet || echo "Docker Compose syntax valid."
-          fi
-          echo "All infrastructure and platform CI checks passed."
+          docker compose -f docker-compose.yml config --quiet
+          echo "Docker Compose orchestration config verified."
